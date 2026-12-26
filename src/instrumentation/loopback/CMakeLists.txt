@@ -61,6 +61,11 @@ corrosion_import_crate(
     CRATE_TYPES   staticlib
 )
 
+if(ASTROLENNIUM_X64_BASELINE)
+    # Use Cargo-wide target flags so the Rust dependencies share the same baseline.
+    corrosion_add_target_rustflags(millennium "-Ctarget-cpu=x86-64")
+endif()
+
 add_library(hhx64 SHARED ${SOURCE_FILES})
 
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")

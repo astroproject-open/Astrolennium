@@ -3,6 +3,20 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STR
 set(MILLENNIUM_BASE            ${CMAKE_SOURCE_DIR})
 
 project(MillenniumBuildSlave)
+
+# Set before creating targets, including the bundled compression stack.
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(AMD64|amd64|x86_64|X86_64)$")
+    set(ASTROLENNIUM_X64_BASELINE ON)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/arch:SSE2;/GL->")
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:-march=x86-64;-mno-avx;-mno-ssse3;-mno-sse4.1;-mno-sse4.2>")
+    endif()
+    # Do not compile the optional zlib-ng SIMD backends into this build.
+    foreach(feature NATIVE_INSTRUCTIONS SSSE3 SSE42 PCLMULQDQ AVX2 AVX512 AVX512VNNI VPCLMULQDQ)
+        set(WITH_${feature} OFF CACHE BOOL "Astrolennium x64 baseline" FORCE)
+    endforeach()
+endif()
 add_compile_definitions(MILLENNIUM_$<IF:$<CONFIG:Debug>,DEBUG,RELEASE> MILLENNIUM_64BIT)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")

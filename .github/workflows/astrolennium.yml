@@ -1,0 +1,49 @@
+name: Astrolennium Windows diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [compat/windows-sse2]
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: >-
+      github.repository == 'astroproject-open/Astrolennium' &&
+      github.ref == 'refs/heads/compat/windows-sse2' &&
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows-test]'))
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          repository: SteamClientHomebrew/Millennium
+          ref: c93e52a3b1ded231c7ba41c631d4bbebeb70e222
+          persist-credentials: false
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Prepare runner
+        shell: pwsh
+        run: |
+          New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Name AllowDevelopmentWithoutDevLicense -Value 1 -PropertyType DWORD -Force | Out-Null
+          python -m pip install iced-x86==1.21.0 pefile==2024.8.26
+      - name: Build unmodified v3.9.0, then candidate
+        shell: pwsh
+        run: ./candidate/scripts/astro/build.ps1
+      - name: Preserve build outputs even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-${{ github.sha }}-${{ github.run_attempt }}
+          path: diagnostics/
+          if-no-files-found: error
+          retention-days: 14
