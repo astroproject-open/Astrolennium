@@ -5,7 +5,14 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (!$vs) { throw 'MSVC not found' }
 Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
-Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+# SDK 26100's inline wide-character helpers can add AVX2 code to /arch:SSE2
+# objects. Keep the compiler, SDK and UCRT identical across the two builds.
+$sdk = '10.0.22621.0'
+Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64 -winsdk=$sdk"
+if ($env:WindowsSDKVersion.TrimEnd('\') -ne $sdk -or $env:UCRTVersion.TrimEnd('\') -ne $sdk) {
+    throw "Expected SDK and UCRT $sdk, selected $env:WindowsSDKVersion and $env:UCRTVersion"
+}
+Write-Host "MSVC $env:VCToolsVersion, Windows SDK $sdk, UCRT $env:UCRTVersion"
 $env:CL = $null
 $env:_CL_ = $null
 $env:LINK = $null
@@ -19,6 +26,7 @@ foreach ($variant in 'baseline','candidate') {
     try {
         git rev-parse HEAD > "$out/revision.txt"
         "MSVC $env:VCToolsVersion" >> "$out/revision.txt"
+        "Windows SDK $sdk, UCRT $env:UCRTVersion" >> "$out/revision.txt"
         bun --version >> "$out/revision.txt"
         cmake --version >> "$out/revision.txt"
         cmake --preset windows-release '-DGITHUB_ACTION_BUILD=ON' '-DMILLENNIUM_BUILD_TO_STEAM_PATH=OFF' '-DMILLENNIUM_BUILD_TESTS=ON' '-DMILLENNIUM_RUN_TESTS_ON_BUILD=OFF' 2>&1 | Tee-Object "$out/configure.log"
@@ -59,21 +67,21 @@ foreach ($variant in 'baseline','candidate') {
         python "$PSScriptRoot/isa.py" $bin > "$out/isa.txt"
         if ($LASTEXITCODE) { throw 'PE audit failed' }
         if ($variant -eq 'candidate') {
-            python "$PSScriptRoot/isa.py" build --vfs > "$out/vfs.txt"
+            $vfsDir = New-Item -ItemType Directory -Force "$out/vfs"
+            $production = 'build/src/CMakeFiles/Millennium.dir/engine/vfs_access.cc.obj'
+            Copy-Item $production $vfsDir
+            python "$PSScriptRoot/isa.py" build --vfs | Tee-Object "$out/vfs.txt"
             if ($LASTEXITCODE) { throw 'Inspect VFS instructions' }
 
             # Reuse the DLL's own object, not the copy compiled for millennium_cpp_tests.
             # Keep this standalone diagnostic separate from the five release binaries.
-            $vfsDir = New-Item -ItemType Directory -Force "$out/vfs"
-            $production = 'build/src/CMakeFiles/Millennium.dir/engine/vfs_access.cc.obj'
             $test = 'build/tests/cpp/CMakeFiles/millennium_cpp_tests.dir/test_vfs_access.cc.obj'
             $catch = 'build/_deps/catch2-build/src'
             $exe = "$vfsDir/vfs-tests.exe"
             & "$env:VCToolsInstallDir\bin\Hostx64\x64\link.exe" /NOLOGO /MACHINE:X64 /SUBSYSTEM:CONSOLE "/OUT:$exe" `
                 $production $test "$catch/Catch2Main.lib" "$catch/Catch2.lib" kernel32.lib user32.lib advapi32.lib
             if ($LASTEXITCODE) { throw 'Standalone VFS link failed' }
-            Copy-Item $production $vfsDir
-            Get-ChildItem $vfsDir -File | Get-FileHash | Format-List > "$out/vfs-SHA256.txt"
+            Get-ChildItem $vfsDir -File | Get-FileHash | Format-List | Tee-Object "$out/vfs-SHA256.txt"
             & $exe --reporter console --durations yes 2>&1 | Tee-Object "$out/vfs-tests.log"
             if ($LASTEXITCODE) { throw 'Standalone VFS tests failed' }
         }

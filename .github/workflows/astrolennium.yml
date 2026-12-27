@@ -39,6 +39,17 @@ jobs:
       - name: Build unmodified v3.9.0, then candidate
         shell: pwsh
         run: ./candidate/scripts/astro/build.ps1
+      - name: Save standalone VFS tests for legacy CPUs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vfs-x64-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            diagnostics/candidate/vfs/
+            diagnostics/candidate/vfs*.txt
+            diagnostics/candidate/vfs-tests.log
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve build outputs even on failure
         if: always()
         uses: actions/upload-artifact@v4
