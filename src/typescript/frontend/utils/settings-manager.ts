@@ -30,6 +30,7 @@
 
 import { backend } from './ffi';
 import { AppConfig } from './AppConfig';
+import { setLegacyMode } from '../patcher/LegacyMode';
 
 class SettingsManager {
 	private settings!: AppConfig;
@@ -75,7 +76,18 @@ class SettingsManager {
 	}
 
 	public setConfigDirect(newConfig: AppConfig) {
+		const previous = this.settings?.general;
 		this.settings = newConfig;
+		const { injectCSS, legacyMode } = newConfig.general;
+		const enabled = injectCSS && legacyMode === true;
+		if (enabled === (previous?.injectCSS && previous.legacyMode === true) || typeof g_PopupManager === 'undefined') return;
+		for (const popup of g_PopupManager?.GetPopups() ?? []) {
+			if (popup?.window?.closed) continue;
+			const doc: Document | undefined = popup?.window?.document;
+			if (doc && (!enabled || doc.head?.querySelector('link#millennium-injected[rel="stylesheet"]'))) {
+				setLegacyMode(doc, enabled);
+			}
+		}
 	}
 
 	/**

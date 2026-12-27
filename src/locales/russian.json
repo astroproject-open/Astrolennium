@@ -17,6 +17,8 @@
   "themePanelInjectJavascript": "Разрешить внедрение JavaScript",
   "themePanelInjectJavascriptToolTip": "Определяет, могут ли темы внедрять JavaScript в Steam. Отключение JavaScript может нарушить работу интерфейса Steam (требуется перезагрузка)",
   "themePanelInjectCSS": "Разрешить внедрение CSS",
+  "themeLegacyMode": "Astrolennium Legacy Mode",
+  "themeLegacyModeDescription": "Уменьшает размытие фона, тени и анимацию в окнах с темой. Действует сразу. Стандартное оформление Steam не меняется.",
   "themePanelInjectCSSToolTip": "Определяет, могут ли темы внедрять таблицы стилей в Steam (требуется перезагрузка)",
   "themePanelCustomAccentColor": "Переопределить акцентный цвет",
   "themePanelCustomAccentColorToolTip": "Заменяет системный акцентный цвет в Steam. Не действует, если тема не использует системный акцентный цвет.",

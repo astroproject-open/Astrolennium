@@ -2,7 +2,7 @@ name: Astrolennium Windows diagnostics
 on:
   workflow_dispatch:
   push:
-    branches: [compat/windows-sse2]
+    branches: [compat/windows-sse2, perf/legacy-mode]
 permissions:
   contents: read
 
@@ -10,7 +10,7 @@ jobs:
   compare:
     if: >-
       github.repository == 'astroproject-open/Astrolennium' &&
-      github.ref == 'refs/heads/compat/windows-sse2' &&
+      (github.ref == 'refs/heads/compat/windows-sse2' || github.ref == 'refs/heads/perf/legacy-mode') &&
       (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows-test]'))
     runs-on: windows-2022
     timeout-minutes: 90
@@ -21,8 +21,8 @@ jobs:
           path: candidate
       - uses: actions/checkout@v4
         with:
-          repository: SteamClientHomebrew/Millennium
-          ref: c93e52a3b1ded231c7ba41c631d4bbebeb70e222
+          repository: astroproject-open/Astrolennium
+          ref: 428d335aaa43505eb8582c7e90b4b428325e5445
           persist-credentials: false
           path: baseline
       - uses: actions/setup-python@v5
@@ -31,12 +31,17 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test Legacy Mode
+        run: node --test candidate/scripts/astro/legacy-mode.test.mjs
       - name: Prepare runner
         shell: pwsh
         run: |
           New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Name AllowDevelopmentWithoutDevLicense -Value 1 -PropertyType DWORD -Force | Out-Null
           python -m pip install iced-x86==1.21.0 pefile==2024.8.26
-      - name: Build unmodified v3.9.0, then candidate
+      - name: Build working SSE2 baseline, then Legacy Mode candidate
         shell: pwsh
         run: ./candidate/scripts/astro/build.ps1
       - name: Save standalone VFS tests for legacy CPUs

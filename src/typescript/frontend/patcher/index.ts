@@ -35,10 +35,9 @@ const SanitizeTargetModule = (module: string | Array<string> | undefined, type: 
 	}
 };
 
-const EvaluatePatches = (activeTheme: ThemeItem, documentTitle: string, classList: string[], document: Document, popup: any) => {
+const EvaluatePatches = (activeTheme: ThemeItem, documentTitle: string, classList: string[], document: Document) => {
 	(activeTheme.data.Patches ?? []).forEach((patch: Patch) => {
 		const match = patch.MatchRegexString;
-		popup.window.HAS_INJECTED_THEME = true;
 
 		const alternateMatch = match === '^Steam$' ? '^Steam Games List$' : undefined;
 
@@ -113,10 +112,31 @@ export function addWindowBreadcrumbs(windowContext: any) {
 	}
 }
 
-export function patchDocumentContext(windowContext: any) {
-	addWindowBreadcrumbs(windowContext);
+// The SDK replays existing popups on registration. The startup scan and the
+// creation callback can therefore see the same Document in either order.
+// Window objects can survive navigation; never use them as a document cache.
+const patched = new WeakMap<Document, {
+	head: HTMLHeadElement;
+	title: string;
+	bodyClass: string;
+	htmlClass: string;
+	name: string;
+	windowTitle: string;
+	theme: ThemeItem;
+}>();
 
-	const document: Document = windowContext.window.document;
+export function patchDocumentContext(windowContext: any) {
+	const document: Document | undefined = windowContext?.window?.document;
+	if (!document?.head) return;
+	const { title, m_strName: name, m_strTitle: windowTitle, params } = windowContext;
+	const bodyClass = params?.body_class;
+	const htmlClass = params?.html_class;
+	const prev = patched.get(document);
+	if (prev && prev.head === document.head && prev.title === title && prev.bodyClass === bodyClass &&
+		prev.htmlClass === htmlClass && prev.name === name && prev.windowTitle === windowTitle && prev.theme === pluginSelf.activeTheme) return;
+
+	const stamp = { head: document.head, title, bodyClass, htmlClass, name, windowTitle, theme: pluginSelf.activeTheme };
+	addWindowBreadcrumbs(windowContext);
 
 	// Append Quick CSS to global document (publicly shared)
 	DOMModifier.AddStyleSheetFromText(document, pluginSelf.quickCss, 'MillenniumQuickCss');
@@ -128,6 +148,7 @@ export function patchDocumentContext(windowContext: any) {
 	document.documentElement.setAttribute('data-millennium-plugin', pluginSelf?.enabledPlugins?.join(' '));
 
 	if (pluginSelf.isDefaultTheme) {
+		patched.set(document, stamp);
 		return;
 	}
 
@@ -146,18 +167,18 @@ export function patchDocumentContext(windowContext: any) {
 	} else {
 		pluginSelf.conditionVersion = 1;
 	}
-	activeTheme?.data?.hasOwnProperty('Patches') && EvaluatePatches(activeTheme, documentTitle, classList, document, windowContext);
+	if (activeTheme?.data?.Patches?.length) {
+		EvaluatePatches(activeTheme, documentTitle, classList, document);
+		windowContext.window.HAS_INJECTED_THEME = true;
+	}
 
 	/** Inject root colors */
 	pluginSelf?.RootColors && DOMModifier.AddStyleSheetFromText(document, pluginSelf.RootColors, 'RootColors');
+	patched.set(document, stamp);
 }
 
 export function patchMissedDocuments() {
-	for (const popup of g_PopupManager?.GetPopups()) {
-		if (popup?.window?.HAS_INJECTED_THEME === undefined) {
-			patchDocumentContext(popup);
-		}
-	}
+	for (const popup of g_PopupManager?.GetPopups() ?? []) patchDocumentContext(popup);
 }
 
 let resolveConfigReady: () => void;
@@ -182,6 +203,18 @@ export async function onWindowCreatedCallback(windowContext: any): Promise<void>
 		window.dispatchEvent(new CustomEvent('millennium-main-window-ready'));
 	}
 
-	patchMissedDocuments();
 	patchDocumentContext(windowContext);
+	schedulePopupScan();
+}
+
+// Keep recovery for popups without a creation notification, but scan only
+// once per burst of callbacks (in particular during startup).
+let scanPending = false;
+function schedulePopupScan() {
+	if (scanPending) return;
+	scanPending = true;
+	queueMicrotask(() => {
+		scanPending = false;
+		patchMissedDocuments();
+	});
 }

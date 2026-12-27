@@ -1,6 +1,7 @@
 import { pluginSelf } from '@steambrew/sdk';
 import { CommonPatchTypes, ConditionalControlFlow, ConditionalPatch, ConditionalControlFlowType as ModuleType } from '../types';
 import { settingsManager } from '../utils/settings-manager';
+import { setLegacyMode } from './LegacyMode';
 
 export const DOMModifier = {
 	/**
@@ -20,7 +21,9 @@ export const DOMModifier = {
 	 * @param localPath relative/absolute path to CSS module
 	 */
 	AddStyleSheet: async (document: Document, localPath: string) => {
-		if (!(await settingsManager.whenReady()).general.injectCSS) return;
+		await settingsManager.whenReady();
+		const { injectCSS, legacyMode } = settingsManager.config.general;
+		if (!injectCSS) return;
 		if (document.querySelectorAll(`link[href='${localPath}']`).length) return;
 
 		document.head.appendChild(
@@ -30,6 +33,7 @@ export const DOMModifier = {
 				id: 'millennium-injected',
 			}),
 		);
+		if (legacyMode === true) setLegacyMode(document, true);
 	},
 	/**
 	 * Append a JavaScript module to DOM from loopbackhost or absolute URI

@@ -182,6 +182,9 @@ export const GeneralViewModal: React.FC = () => {
 				<Field label={locale.themePanelInjectCSS}>
 					<Toggle value={config.general.injectCSS} onChange={(e) => handleChange('injectCSS', e)} />
 				</Field>
+				<Field label={locale.themeLegacyMode} description={locale.themeLegacyModeDescription} disabled={!config.general.injectCSS}>
+					<Toggle value={config.general.legacyMode === true} onChange={(e) => handleChange('legacyMode', e)} />
+				</Field>
 
 				<RenderAccentColorPicker />
 			</DialogControlsSection>
