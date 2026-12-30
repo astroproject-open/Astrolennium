@@ -96,7 +96,7 @@ export const MillenniumUpdateCard = ({ millenniumUpdates }: { millenniumUpdates:
 	};
 
 	function VersionInformation() {
-        return "Millennium@" + millenniumUpdates?.newVersion?.tag_name;
+		return "Astrolennium@" + millenniumUpdates?.newVersion?.tag_name;
 	}
 
 	function StartUpdate() {

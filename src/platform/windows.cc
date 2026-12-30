@@ -114,7 +114,7 @@ VOID Win32_AttachWebHelperHook(VOID)
     const auto hookPath = platform::get_millennium_path() / "lib" / "millennium.hhx64.dll";
 
     if (!std::filesystem::exists(hookPath)) {
-        platform::messagebox::show("Millennium Error", "Millennium webhelper hook is missing. Please reinstall Millennium.", platform::messagebox::error);
+        platform::messagebox::show("Astrolennium Error", "Astrolennium webhelper hook is missing. Please reinstall Astrolennium.", platform::messagebox::error);
         return;
     }
 
@@ -144,8 +144,8 @@ VOID Win32_AttachWebHelperHook(VOID)
             if (!MoveFileExW(targetPath.wstring().c_str(), stalePath.wstring().c_str(), 0)) {
                 const DWORD error = GetLastError();
                 logger.warn("WebHelperHook: could not move stale hook out of {} (error: {})", cefDir.filename().string(), error);
-                platform::messagebox::show("Millennium Error",
-                                           std::format("Failed to replace an outdated Millennium webhelper hook.\nTarget: {}\nError Code: {}\nMake sure Steam is fully closed and try again.",
+                platform::messagebox::show("Astrolennium Error",
+                                           std::format("Failed to replace an outdated Astrolennium webhelper hook.\nTarget: {}\nError Code: {}\nMake sure Steam is fully closed and try again.",
                                                        targetPath.string(), error)
                                                .c_str(),
                                            platform::messagebox::error);
@@ -163,8 +163,8 @@ VOID Win32_AttachWebHelperHook(VOID)
             const DWORD error = GetLastError();
             logger.warn("WebHelperHook: failed to link hook into {} (error: {})", cefDir.filename().string(), error);
             platform::messagebox::show(
-                "Millennium Error",
-                std::format("Failed to create hardlink for Millennium webhelper hook.\nTarget: {}\nError Code: {}\nMake sure Steam is not running and try again.",
+                "Astrolennium Error",
+                std::format("Failed to create hardlink for Astrolennium webhelper hook.\nTarget: {}\nError Code: {}\nMake sure Steam is not running and try again.",
                             targetPath.string(), error)
                     .c_str(),
                 platform::messagebox::error);
@@ -185,7 +185,7 @@ VOID Win32_MoveVersionHook(VOID)
 
     if (!MoveFileExW(versionHookPath.wstring().c_str(), targetPath.wstring().c_str(), MOVEFILE_REPLACE_EXISTING)) {
         const DWORD error = GetLastError();
-        platform::messagebox::show("Millennium Error", std::format("Failed to move legacy version.dll hook.\nError Code: {}", error).c_str(), platform::messagebox::error);
+        platform::messagebox::show("Astrolennium Error", std::format("Failed to move legacy version.dll hook.\nError Code: {}", error).c_str(), platform::messagebox::error);
     }
 }
 
@@ -319,7 +319,7 @@ VOID Win32_AttachMillennium(VOID)
     Win32_AttachWebHelperHook();
 
     if (!platform::initialize_steam_hooks()) {
-        platform::messagebox::show("Millennium Error", "Failed to initialize Steam hooks, Millennium cannot continue startup.", platform::messagebox::error);
+        platform::messagebox::show("Astrolennium Error", "Failed to initialize Steam hooks, Astrolennium cannot continue startup.", platform::messagebox::error);
     }
 
     install_millennium_crash_handler();
@@ -334,7 +334,7 @@ VOID Win32_AttachMillennium(VOID)
         g_millennium->entry();
     } catch (const std::exception& e) {
         LOG_ERROR("Millennium encountered a fatal error: {}", e.what());
-        platform::messagebox::show("Millennium Error", std::format("Millennium encountered a fatal error and cannot continue.\n\n{}", e.what()), platform::messagebox::error);
+        platform::messagebox::show("Astrolennium Error", std::format("Astrolennium encountered a fatal error and cannot continue.\n\n{}", e.what()), platform::messagebox::error);
     }
     logger.log("[Win32_AttachMillennium] Millennium main function has returned, proceeding with shutdown...");
 
@@ -358,7 +358,7 @@ VOID Win32_DetachMillennium(VOID)
     logger.log("Waiting for Millennium thread to exit...");
 
     if (!g_millenniumThread.joinable()) {
-        platform::messagebox::show("Warning", "Millennium thread is not joinable, skipping join. This is likely because Millennium failed to start properly.",
+        platform::messagebox::show("Warning", "Astrolennium thread is not joinable, skipping join. This is likely because Astrolennium failed to start properly.",
                                    platform::messagebox::warn);
         return;
     }

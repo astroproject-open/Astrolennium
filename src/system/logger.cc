@@ -29,6 +29,7 @@
  */
 
 #include "millennium/logger.h"
+#include "millennium/astrolennium_version.h"
 #include "millennium/environment.h"
 
 #include <algorithm>
@@ -295,9 +296,9 @@ millennium_logger::millennium_logger()
         freopen("CONOUT$", "w", stdout);
         freopen("CONOUT$", "w", stderr);
 #ifdef _WIN64
-        SetConsoleTitleA("Millennium_x86_64@" MILLENNIUM_VERSION);
+        SetConsoleTitleA("Astrolennium x64 " ASTROLENNIUM_VERSION);
 #elif defined(_WIN32)
-        SetConsoleTitleA("Millennium_i386@" MILLENNIUM_VERSION);
+        SetConsoleTitleA("Astrolennium x86 " ASTROLENNIUM_VERSION);
 #endif
         EnableVirtualTerminalProcessing();
         std::ios::sync_with_stdio(true);

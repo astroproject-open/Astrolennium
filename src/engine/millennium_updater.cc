@@ -34,6 +34,7 @@
 #include "millennium/http.h"
 #include "millennium/filesystem.h"
 #include "millennium/logger.h"
+#include "millennium/astrolennium_version.h"
 #include "millennium/encoding.h"
 #include "millennium/zip.h"
 #ifdef _WIN32
@@ -112,8 +113,8 @@ void millennium_updater::check_for_updates(const std::string& channel_override)
             return;
         }
         auto response_data = nlohmann::json::parse(response);
-        if (!response_data.is_array() || response_data.empty()) {
-            LOG_ERROR("Invalid response from GitHub API: expected non-empty array.");
+        if (!response_data.is_array()) {
+            LOG_ERROR("Invalid response from GitHub API: expected array.");
             return;
         }
 
@@ -124,6 +125,8 @@ void millennium_updater::check_for_updates(const std::string& channel_override)
                 continue;
             }
 
+            // A draft or a release without a package for this platform is not an update.
+            if (release.value("draft", false) || !find_asset(release)) continue;
             if (channel == "beta") {
                 latest_release = release;
                 break;
@@ -136,11 +139,14 @@ void millennium_updater::check_for_updates(const std::string& channel_override)
         }
 
         if (latest_release.empty()) {
-            logger.warn("No stable releases found in GitHub API response.");
+            std::lock_guard<std::mutex> lock(m_state_mutex);
+            m_has_updates = false;
+            m_latest_version = nlohmann::json{};
+            logger.log("No matching Astrolennium release on this channel.");
             return;
         }
 
-        logger.log("Latest Millennium release: {}", latest_release.value("tag_name", "unknown"));
+        logger.log("Latest Astrolennium release: {}", latest_release.value("tag_name", "unknown"));
 
         if (!latest_release.contains("tag_name")) {
             LOG_ERROR("Latest release missing required 'tag_name' field.");
@@ -149,9 +155,9 @@ void millennium_updater::check_for_updates(const std::string& channel_override)
 
         std::string current_version;
         try {
-            current_version = parse_version(MILLENNIUM_VERSION);
+            current_version = parse_version(ASTROLENNIUM_VERSION);
         } catch (...) {
-            LOG_ERROR("Failed to parse current Millennium version.");
+            LOG_ERROR("Failed to parse current Astrolennium version.");
             return;
         }
 
@@ -175,7 +181,7 @@ void millennium_updater::check_for_updates(const std::string& channel_override)
                 logger.warn("Current version {} is newer than latest release {}.", current_version, latest_version);
                 m_has_updates = false;
             } else {
-                logger.log("Millennium is up to date.");
+                logger.log("Astrolennium is up to date.");
                 m_has_updates = false;
             }
         }
@@ -205,7 +211,7 @@ std::optional<nlohmann::json> millennium_updater::find_asset(const nlohmann::jso
     return std::nullopt;
 #endif
 
-    std::string target_name = "millennium-" + release_info.value("tag_name", "") + "-" + platform_suffix;
+    std::string target_name = "astrolennium-" + release_info.value("tag_name", "") + "-" + platform_suffix;
     for (auto& asset : release_info["assets"]) {
         if (asset.value("name", "") == target_name) return asset;
     }
@@ -414,7 +420,7 @@ void millennium_updater::update_impl(const std::string& downloadUrl, const size_
         }
 #endif
         logger.log("Update completed successfully.");
-        this->dispatch_progress_to_frontend("Successfully updated Millennium!", 100.0f, true);
+        this->dispatch_progress_to_frontend("Successfully updated Astrolennium!", 100.0f, true);
         update_state(true);
 
     } catch (const std::exception& e) {
@@ -521,7 +527,7 @@ void millennium_updater::win32_update_legacy_shims()
 
     } catch (std::exception& e) {
         LOG_ERROR("Failed to update {}: {}", SHIM_LOADER_PATH, e.what());
-        platform::messagebox::show("Millennium", std::format("Failed to update {}, it's recommended that you reinstall Millennium.", SHIM_LOADER_PATH),
+        platform::messagebox::show("Astrolennium", std::format("Failed to update {}, it's recommended that you reinstall Astrolennium.", SHIM_LOADER_PATH),
                                    platform::messagebox::error);
     }
 #endif

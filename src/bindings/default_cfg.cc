@@ -35,12 +35,8 @@
 
 json head::get_default_config()
 {
-    /** Use auto install on windows, otherwise just notify (auto install/upgrade is only supported on windows as linux primarily uses pm) */
-#ifdef _WIN32
-    head::on_millennium_update updateBehavior = head::on_millennium_update::AUTO_INSTALL;
-#else
-    head::on_millennium_update updateBehavior = head::on_millennium_update::NOTIFY;
-#endif
+    // Ask before installing an unsigned alpha. Keep existing preferences.
+    const auto updateBehavior = head::on_millennium_update::NOTIFY;
 
     /** Detect old file to determine welcome modal status */
     bool hasShownWelcomeModal = std::filesystem::exists(std::filesystem::path(platform::environment::get("MILLENNIUM__CONFIG_PATH")) / "themes.json");

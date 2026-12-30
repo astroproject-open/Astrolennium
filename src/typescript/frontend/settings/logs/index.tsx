@@ -78,6 +78,8 @@ export function setLogViewerAutoSelect(...names: string[]) {
 /** Display label only; `name` stays untouched because it is used to match logs coming from the backend. */
 function getLogDisplayName(name: string) {
 	switch (name) {
+		case 'Millennium':
+			return locale.strMillennium;
 		case 'Standard Output':
 			return locale.logPanelStandardOutput;
 		case 'Package Manager':

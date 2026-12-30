@@ -31,7 +31,7 @@
 import { IconsModule, pluginSelf, sleep, toaster, Navigation } from '@steambrew/sdk';
 import { settingsManager } from './settings-manager';
 import { OnMillenniumUpdate } from '../types';
-import { MillenniumIcons } from '../components/Icons';
+import { AstroMark } from '../components/AstroMark';
 import { formatString, locale } from './localization-manager';
 
 let _libraryNotified = false;
@@ -57,7 +57,7 @@ export const notificationService = {
 		toaster.toast({
 			title: locale.strMillenniumUpdateToastTitle,
 			body: locale.strMillenniumUpdateToastBody,
-			logo: <MillenniumIcons.SteamBrewLogo />,
+			logo: <AstroMark />,
 			onClick: () => Navigation.Navigate('/millennium/settings/updates'),
 		});
 	},

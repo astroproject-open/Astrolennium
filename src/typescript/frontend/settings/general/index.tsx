@@ -182,9 +182,6 @@ export const GeneralViewModal: React.FC = () => {
 				<Field label={locale.themePanelInjectCSS}>
 					<Toggle value={config.general.injectCSS} onChange={(e) => handleChange('injectCSS', e)} />
 				</Field>
-				<Field label={locale.themeLegacyMode} description={locale.themeLegacyModeDescription} disabled={!config.general.injectCSS}>
-					<Toggle value={config.general.legacyMode === true} onChange={(e) => handleChange('legacyMode', e)} />
-				</Field>
 
 				<RenderAccentColorPicker />
 			</DialogControlsSection>
@@ -243,16 +240,6 @@ export const GeneralViewModal: React.FC = () => {
 						</DialogButton>
 					)}
 				</Field>
-			</DialogControlsSection>
-
-			<DialogControlsSection>
-				<SettingsDialogSubHeader>{locale.strAbout}</SettingsDialogSubHeader>
-
-				<Field label={locale.strAboutVersion}>{pluginSelf.version}</Field>
-				<Field label={locale.strClientApiVersion}>{window.MILLENNIUM_FRONTEND_LIB_VERSION}</Field>
-				<Field label={locale.strBrowserApiVersion}>{window.MILLENNIUM_BROWSER_LIB_VERSION}</Field>
-				<Field label={locale.strAboutBuildDate}>{new Date(pluginSelf.buildDate ?? '').toLocaleString(navigator.language)}</Field>
-				<Field label={locale.strLoaderBuildDate}>{new Date(window.MILLENNIUM_LOADER_BUILD_DATE ?? '').toLocaleString(navigator.language)}</Field>
 			</DialogControlsSection>
 		</>
 	);

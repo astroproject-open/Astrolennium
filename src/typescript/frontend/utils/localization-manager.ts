@@ -60,7 +60,12 @@ interface LocalizationData {
 const handler: ProxyHandler<any> = {
 	get: function (target, property: keyof any) {
 		if (property in target) {
-			return target[property];
+			const value = target[property];
+			// Keep the Steam menu consistent in community translations too.
+			if (property === 'strMillennium' || property === 'strMillenniumLibraryManager') {
+				return value.replace(/\bMillennium\b/g, 'Astrolennium');
+			}
+			return value;
 		} else {
 			try {
 				// fallback to english if the target string wasn't found

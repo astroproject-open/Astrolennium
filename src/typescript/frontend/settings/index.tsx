@@ -29,7 +29,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Classes, DialogBody, IconsModule, Navigation, SidebarNavigation, SidebarNavigationPage } from '@steambrew/sdk';
+import { Classes, DialogBody, Navigation, SidebarNavigation, SidebarNavigationPage } from '@steambrew/sdk';
 import { locale } from '../utils/localization-manager';
 import { settingsClasses } from '../utils/classes';
 import { GeneralViewModal } from './general';
@@ -42,9 +42,8 @@ import { ConfigProvider } from '../utils/config-provider';
 import Styles from '../utils/styles';
 import { QuickCssViewModal } from './quickcss';
 import { useQuickAccessStore } from '../quick-access/quickAccessStore';
-import { MillenniumIcons } from '../components/Icons';
-import { FaPaintRoller } from 'react-icons/fa';
-import { PiPlugsFill } from 'react-icons/pi';
+import { AboutView, AstroHeader, AstroIcon, PerformanceView } from './Astro';
+import { astroStyles } from './astroStyles';
 
 declare global {
 	const g_PopupManager: any;
@@ -86,7 +85,7 @@ export function MillenniumSettings() {
 	const tabSpotGeneral: SidebarNavigationPage = {
 		visible: true,
 		title: locale.settingsPanelGeneral,
-		icon: <MillenniumIcons.SteamBrewLogo />,
+		icon: <AstroIcon name="general" />,
 		content: (
 			<DialogBody className={Classes.SettingsDialogBodyFade}>
 				<GeneralViewModal />
@@ -98,7 +97,7 @@ export function MillenniumSettings() {
 	const tabSpotThemes: SidebarNavigationPage = {
 		visible: true,
 		title: locale.settingsPanelThemes,
-		icon: <FaPaintRoller style={{ height: '20px', width: '20px' }} />,
+		icon: <AstroIcon name="themes" />,
 		content: (
 			<DialogBody className={Classes.SettingsDialogBodyFade}>
 				<ThemeViewModal />
@@ -110,7 +109,7 @@ export function MillenniumSettings() {
 	const tabSpotQuickCSS: SidebarNavigationPage = {
 		visible: true,
 		title: locale.settingsPanelQuickCSS,
-		icon: <MillenniumIcons.RabbitRunning />,
+		icon: <AstroIcon name="css" />,
 		content: (
 			<DialogBody className={Classes.SettingsDialogBodyFade}>
 				<QuickCssViewModal />
@@ -122,7 +121,7 @@ export function MillenniumSettings() {
 	const tabSpotPlugins: SidebarNavigationPage = {
 		visible: true,
 		title: locale.settingsPanelPlugins,
-		icon: <PiPlugsFill style={{ height: '20px', width: '20px' }} />,
+		icon: <AstroIcon name="plugins" />,
 		content: (
 			<DialogBody className={Classes.SettingsDialogBodyFade}>
 				<PluginViewModal />
@@ -134,7 +133,7 @@ export function MillenniumSettings() {
 	const tabSpotUpdates: SidebarNavigationPage = {
 		visible: true,
 		title: locale.settingsPanelUpdates,
-		icon: <IconsModule.Update />,
+		icon: <AstroIcon name="updates" />,
 		content: (
 			<DialogBody className={Classes.SettingsDialogBodyFade}>
 				<UpdatesViewModal />
@@ -146,7 +145,7 @@ export function MillenniumSettings() {
 	const tabSpotLogs: SidebarNavigationPage = {
 		visible: true,
 		title: locale.settingsPanelLogs,
-		icon: <IconsModule.TextCodeBlock />,
+		icon: <AstroIcon name="logs" />,
 		content: (
 			<DialogBody className={Classes.SettingsDialogBodyFade}>
 				<RenderLogViewer />
@@ -155,15 +154,32 @@ export function MillenniumSettings() {
 		route: '/millennium/settings/logs',
 	};
 
+	const tabSpotPerformance: SidebarNavigationPage = {
+		visible: true,
+		title: locale.settingsPanelPerformance,
+		icon: <AstroIcon name="performance" />,
+		content: <DialogBody className={Classes.SettingsDialogBodyFade}><PerformanceView /></DialogBody>,
+		route: '/millennium/settings/performance',
+	};
+	const tabSpotAbout: SidebarNavigationPage = {
+		visible: true,
+		title: locale.settingsPanelAbout,
+		icon: <AstroIcon name="about" />,
+		content: <DialogBody className={Classes.SettingsDialogBodyFade}><AboutView /></DialogBody>,
+		route: '/millennium/settings/about',
+	};
+
 	const settingsPages: (SidebarNavigationPage | 'separator')[] = [
 		tabSpotGeneral,
-		'separator',
 		tabSpotThemes,
-		tabSpotQuickCSS,
 		tabSpotPlugins,
+		tabSpotPerformance,
 		'separator',
+		tabSpotQuickCSS,
 		tabSpotUpdates,
 		tabSpotLogs,
+		'separator',
+		tabSpotAbout,
 	];
 	const [currentPage, setCurrentPage] = useState<string | undefined>(undefined);
 
@@ -198,16 +214,22 @@ export function MillenniumSettings() {
 		<ConfigProvider>
 			<UpdateContextProvider>
 				<Styles />
-				<SidebarNavigation
-					className={className}
-					pages={settingsPages}
-					title={locale.strMillennium}
-					{...(currentPage ? { page: currentPage } : {})}
-					onPageRequested={(page: string) => {
-						setCurrentPage(page);
-						if (isSettingsRoute(page)) sessionStorage.setItem(SETTINGS_TAB_KEY, page);
-					}}
-				/>
+				<div className="AstroShell">
+					<style>{astroStyles}</style>
+					<AstroHeader />
+					<div className="AstroSurface">
+						<SidebarNavigation
+							className={className}
+							pages={settingsPages}
+							title={locale.settingsPanelSettings}
+							{...(currentPage ? { page: currentPage } : {})}
+							onPageRequested={(page: string) => {
+								setCurrentPage(page);
+								if (isSettingsRoute(page)) sessionStorage.setItem(SETTINGS_TAB_KEY, page);
+							}}
+						/>
+					</div>
+				</div>
 			</UpdateContextProvider>
 		</ConfigProvider>
 	);

@@ -1,76 +1,60 @@
-# Millennium
+<p align="center">
+  <img src="https://raw.githubusercontent.com/astroproject-open/astroproject-open/main/Astro-Banner.gif" alt="Astro Project" width="100%">
+</p>
 
-[Home Page](https://steambrew.app/) • [Discord](https://steambrew.app/discord) • [Documentation](https://docs.steambrew.app/)
+<h1 align="center">Astrolennium</h1>
+<p align="center"><b>Steam. Your style. Your hardware.</b><br>Independent Millennium fork by Astro Project</p>
 
-Open-source modding framework for creating and managing Steam Client themes and plugins.
+<p align="center"><a href="#english">English</a> · <a href="#русский">Русский</a></p>
 
-`Windows` `Linux` 
+## English
 
-![Millennium Settings Page Preview](https://github.com/user-attachments/assets/97478b09-4a98-487d-96de-e5ccb6282a73)
+Astrolennium is an open-source fork of [Millennium](https://github.com/SteamClientHomebrew/Millennium), focused on Steam customization, stability, and compatibility with older processors.
 
-## Installation[^1]
+### Current status
 
-Installing Millennium is only a few steps. See [here](https://docs.steambrew.app/users/getting-started/installation) for a more detailed guide.
+**0.1.0-alpha.1 · Windows x64 · unsigned release candidate based on Millennium 3.9.0**
 
-## Packaging Status[^2]
+[Installation, upgrading build #3 and recovery](docs/astro/INSTALL.md#english) · [Changes](CHANGELOG.md) · [Windows CI](https://github.com/astroproject-open/Astrolennium/actions/workflows/astrolennium.yml)
 
-Millennium has been packaged/ported to the following external repositories. SteamClientHomebrew **only maintains select** derivatives, all other repositories and maintained by the community.  
+Open **Steam → Astrolennium** for General, Themes, Plugins, Performance and About. Quick CSS, Updates and Logs remain available. Try **Performance → Legacy Mode** to reduce blur, shadows and motion in themed windows. It is optional and leaves the default Steam appearance and theme files alone.
 
-* NixOS: https://github.com/SteamClientHomebrew/Millennium/discussions/832
-* Arch Linux (AUR): https://github.com/SteamClientHomebrew/Millennium/discussions/833
+### Tested so far
 
-Submitting an external package can be done through pull requests. 
+- [Build #2](https://github.com/astroproject-open/Astrolennium/actions/runs/52125312515) passed 96 Windows tests. The standalone filesystem checks passed 42/42 on an AMD Athlon II X2 280. Theme installation and switching included Threshold-Miku-Light.
+- The owner reported better responsiveness in [build #3](https://github.com/astroproject-open/Astrolennium/actions/runs/52137380596) with Legacy Mode on Windows 10 x64, Athlon II X2 280 and GeForce GT 640. This is a user observation, without an FPS measurement.
+- The alpha needs its own live Steam check. Some themes may still lag. Windows 7, other platforms and full plugin compatibility are unverified.
 
-## Building Source[^3]
+### Roadmap
 
-Refer to [BUILDING.md](.github/docs/BUILDING.md) for build instructions for your platform. 
+Test upgrades in Steam and improve theme recovery. Theme Studio is outside this alpha.
 
-## Features[^3]
+## Русский
 
-* Custom CSS and Themes: Inbuilt css editor with live-edit capability
-* Plugin support allowing full control over Steam
-* Exceptionally optimized with a very minimal footprint
-* Privacy friendly: blocks Steam analytics & crash reporting out of the box and has no in-built telemetry
-* Fully portable
-* Maintained very actively, most widespread bugs are fixed in hours.
-* Yours. Use it how *you* want to.
+Astrolennium — независимый форк [Millennium](https://github.com/SteamClientHomebrew/Millennium) для кастомизации Steam с упором на стабильность и поддержку старых процессоров.
 
-## Language Support[^5]
+### Текущее состояние
 
-### Adding a new locale
+**0.1.0-alpha.1 · Windows x64 · кандидат без цифровой подписи на основе Millennium 3.9.0**
 
-Only languages officially supported by the Steam can be added to the Millennium. 
-Check the list [here](https://partner.steamgames.com/doc/store/localization/languages) in the **"Full Platform Supported Languages"** section.
-Base your locale on the existing [english](./src/locales/english.json) locale, and place it among the [existing](./src/locales) locales. 
-Name the file **lang.json** where *lang* is the **"API language code"** from the [supported language list](https://partner.steamgames.com/doc/store/localization/languages) 
-and append the target file to the **localizationFiles** [here](./src/typescript/frontend/utils/localization-manager.ts). 
+[Установка, обновление с № 3 и откат](docs/astro/INSTALL.md#русский) · [Изменения](CHANGELOG.md) · [Сборки Windows](https://github.com/astroproject-open/Astrolennium/actions/workflows/astrolennium.yml)
 
-### Updating an existing locale
+Откройте **Steam → Astrolennium**. В настройках есть «Общие», «Темы», «Плагины», «Производительность» и «О программе». Сохранены быстрый CSS, обновления и журналы. **Производительность → Legacy Mode** уменьшает размытие, тени и анимацию в окнах с темой. Режим можно отключить. Файлы тем и стандартное оформление не меняются.
 
-Compare the locale with [english.json](./src/locales/english.json) and translate any missing entries. Keep the same keys, preserve placeholders such as `{0}` and `{1}`, and retain links and commands in the translated text. Existing locales are already registered in `localizationFiles`.
+### Что проверено
 
-### Locales are community managed
+- [Сборка № 2](https://github.com/astroproject-open/Astrolennium/actions/runs/52125312515) прошла 96 тестов Windows. На AMD Athlon II X2 280 прошли 42 из 42 проверок файлового доступа. Среди проверенных тем была Threshold-Miku-Light.
+- В [сборке № 3](https://github.com/astroproject-open/Astrolennium/actions/runs/52137380596) владелец заметил улучшение отзывчивости с Legacy Mode в Windows 10 x64 на Athlon II X2 280 и GeForce GT 640. Это впечатление пользователя без измерения FPS.
+- Альфе нужна отдельная проверка в работающем Steam. Тяжёлые темы всё ещё могут тормозить. Поддержка Windows 7, других платформ и всех плагинов не проверена.
 
-SteamClientHomebrew only maintains the english locales. If any changes are made to the english locales that wreck another language, contributors are responsible for updating them.
+### В планах
 
-### Translation coverage
+Проверить обновление в Steam и улучшить восстановление тем. Theme Studio в альфу не входит.
 
-Translation coverage by language, relative to English. Coverage counts non-empty entries for keys in the English locale; missing entries fall back to English.
+## Credits / Авторы
 
-Locales that have not yet translated recent additions to the English locale fall back to English for those strings.
+Astrolennium is an independent fork of [Millennium](https://github.com/SteamClientHomebrew/Millennium) by SteamClientHomebrew, released under the [MIT License](./LICENSE.md). Original project copyright and license are preserved.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/i18n-coverage-dark.svg">
-  <img alt="Localization coverage per language" src=".github/assets/i18n-coverage-light.svg">
-</picture>
+Astrolennium — независимый форк Millennium от SteamClientHomebrew. Авторство и оригинальная лицензия MIT сохранены.
 
-## Sponsors[^6]
-
-Free code signing on Windows provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
-
-[^1]: Installing and using Millennium
-[^2]: External repository packaging status
-[^3]: Building and developing with Millennium's source code
-[^4]: View Millennium feature list
-[^5]: Millennium language support 
-[^6]: Code signing certificate sponsorship
+[Astro Project](https://github.com/astroproject-open) · [Upstream documentation / Документация Millennium](https://docs.steambrew.app/)
