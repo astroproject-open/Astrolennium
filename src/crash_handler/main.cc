@@ -148,9 +148,9 @@ int main(int argc, char* argv[])
     if (argc < 2) {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         MessageBoxA(nullptr,
-                    "This is an internal Millennium runtime component.\n"
+                    "This is an internal Astrolennium runtime component.\n"
                     "It is not meant to be run directly.\n\n"
-                    "Please launch Steam with Millennium instead.",
+                    "Please launch Steam with Astrolennium instead.",
                     "millennium.crashhandler64.exe", MB_OK | MB_ICONINFORMATION);
         return 1;
     }

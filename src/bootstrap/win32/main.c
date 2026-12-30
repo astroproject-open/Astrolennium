@@ -57,10 +57,10 @@ static void show_error(unsigned long errorCode, const wchar_t* dll_path)
 {
     wchar_t msg[512];
     wsprintfW(msg,
-              L"Millennium failed to load (%s). This will not affect the functionality of the Steam Client.\n\nCommon Causes:\n- Antivirus deleting Millennium\n- Outdated "
-              L"Millennium version, try updating\n\nError Code: %lu",
+              L"Astrolennium failed to load (%s). This will not affect the functionality of the Steam Client.\n\nCommon Causes:\n- Antivirus quarantining an Astrolennium file\n- Outdated "
+              L"Astrolennium version, try updating\n\nError Code: %lu",
               dll_path, errorCode);
-    MessageBoxW(0, msg, L"Millennium", 0x00000010l /** magic number -> MB_ICONERROR */);
+    MessageBoxW(0, msg, L"Astrolennium", 0x00000010l /** magic number -> MB_ICONERROR */);
 }
 
 /**

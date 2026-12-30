@@ -88,6 +88,12 @@ def build(diagnostics, out):
         data = (candidate / 'bin' / name).read_bytes()
         pe = pefile.PE(data=data, fast_load=True)
         require(pe.FILE_HEADER.Machine == 0x8664, f'not x64: {name}')
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE']])
+        strings = [t.entries for group in pe.FileInfo for e in group for t in getattr(e, 'StringTable', [])]
+        require(any(info.get(b'ProductName', b'').startswith(b'Astrolennium') and
+                    info.get(b'ProductVersion') == VERSION.encode() and
+                    info.get(b'FileVersion') == VERSION.encode() and
+                    info.get(b'CompanyName') == b'Astro Project' for info in strings), f'wrong version: {name}')
         files[dest] = data
     files[DOCS + 'LICENSE.md'] = (ROOT / 'LICENSE.md').read_bytes()
     files[DOCS + 'INSTALL.md'] = (ROOT / 'docs/astro/INSTALL.md').read_bytes()

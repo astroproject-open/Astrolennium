@@ -35,6 +35,9 @@ test('alpha display, updater feed, platform package and version agree', () => {
 	assert.ok(read('src/include/millennium/astrolennium_version.h').includes('ASTROLENNIUM_VERSION "' + version + '"'));
 	assert.ok(read('scripts/astro/package_alpha.py').includes("VERSION = '" + version + "'"));
 	assert.ok(read('src/include/millennium/millennium_updater.h').includes('repos/astroproject-open/Astrolennium/releases'));
+	const resource = read('scripts/version.rc.in');
+	assert.equal(resource.split(version).length - 1, 2);
+	assert.match(resource, /#define VER_FILEVERSION\s+0,1,0,1/);
 	const updater = read('src/engine/millennium_updater.cc');
 	assert.match(updater, /parse_version\(ASTROLENNIUM_VERSION\)/);
 	assert.match(updater, /target_name = "astrolennium-"/);
